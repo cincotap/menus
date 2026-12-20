@@ -154,6 +154,7 @@
   body.sin-codigo .extras,
   body.sin-codigo .opciones,
   body.sin-codigo .servicio,
+  body.sin-codigo .btn-cuenta-flotante,
   body.sin-codigo .barra-pedido{display:none !important}
   .activar-pedido{margin-top:14px}
   .activar-pedido .campos{display:flex;flex-wrap:wrap;gap:9px;justify-content:center}
@@ -299,6 +300,21 @@
   .barra-pedido .textos b{display:block;font-size:19px;line-height:1.2}
   .barra-pedido .textos small{display:block;font-size:14.5px;color:#ffe9c4;margin-top:1px}
   .barra-pedido .total{flex:none;font-size:27px;font-weight:800;white-space:nowrap}
+
+  /* ---------- Botón flotante: pedir la cuenta ---------- */
+  .btn-cuenta-flotante{
+    position:fixed;z-index:31;
+    right:max(12px, calc(50% - 310px + 12px));
+    top:calc(86px + env(safe-area-inset-top,0px));
+    display:flex;align-items:center;gap:8px;text-decoration:none;
+    font-size:16px;font-weight:800;color:var(--rojo-oscuro);
+    background:var(--dorado-suave);border:2px solid var(--dorado);border-radius:999px;
+    padding:11px 16px;min-height:50px;
+    box-shadow:0 8px 22px rgba(43,22,8,.32);-webkit-tap-highlight-color:transparent;
+  }
+  .btn-cuenta-flotante svg{flex:none}
+  .btn-cuenta-flotante:active{transform:scale(.97);background:#ffe9b0}
+  .btn-cuenta-flotante:focus-visible{outline:3px solid var(--rojo);outline-offset:2px}
 
   /* ---------- Aviso de agregado ---------- */
   .aviso{
@@ -813,6 +829,12 @@
   </button>
 </div>
 
+<!-- ============ BOTÓN FLOTANTE: PEDIR LA CUENTA ============ -->
+<a class="btn-cuenta-flotante" id="btn-cuenta-flotante" href="#" target="_blank" rel="noopener" aria-label="Pedir la cuenta por WhatsApp">
+  <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-2.3-1.6L14.4 21l-2.4-1.6L9.6 21l-2.3-1.6L5 21z"/><path d="M8.5 8h7M8.5 12h7"/></svg>
+  Pedir la cuenta
+</a>
+
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 
 <!-- ============ RESUMEN DEL PEDIDO ============ -->
@@ -963,9 +985,11 @@
 
   // ====== Botones de cuenta y mesero ======
   function actualizarEnlacesServicio(){
-    document.getElementById('btn-cuenta').href = enlaceWhatsApp(
+    var enlaceCuenta = enlaceWhatsApp(
       'Hola, soy de la ' + nombreMesa + '. Quisiera pedir la cuenta, por favor. ¡Gracias!'
     );
+    document.getElementById('btn-cuenta').href = enlaceCuenta;
+    document.getElementById('btn-cuenta-flotante').href = enlaceCuenta;
     document.getElementById('btn-mesero').href = enlaceWhatsApp(
       'Hola, soy de la ' + nombreMesa + '. ¿Podría venir el mesero, por favor? ¡Gracias!'
     );
