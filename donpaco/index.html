@@ -1068,20 +1068,55 @@
     return { articulos: articulos, subtotal: subtotal, propina: propina, total: subtotal + propina };
   }
 
+  // Sello del pedido: código corto calculado desde la mesa, los artículos,
+  // cantidades, extras, notas y el total. Si el cliente edita el mensaje de
+  // WhatsApp (un platillo, un extra o el total), el código ya no corresponde
+  // a ese pedido y el negocio lo nota al revisar que la lista cuadre.
+  function codigoVerificacion(t){
+    var partes = ['don-paco|cincotap', nombreMesa];
+    orden.forEach(function(clave){
+      var item = carrito[clave];
+      partes.push(
+        item.cantidad + 'x' + item.nombre +
+        '|extras:' + (item.extras || '') +
+        '|nota:' + (item.nota ? item.nota.trim() : '') +
+        '|precio:' + item.precio +
+        '|importe:' + (item.cantidad * item.precio)
+      );
+    });
+    partes.push('subtotal:' + t.subtotal);
+    partes.push('propina:' + propinaPorcentaje + '%=' + t.propina);
+    partes.push('total:' + t.total);
+    var texto = partes.join('||');
+    // Hash FNV-1a de 32 bits con mezcla final, reducido a 4 dígitos hex.
+    var h = 0x811c9dc5;
+    for (var i = 0; i < texto.length; i++) {
+      h ^= texto.charCodeAt(i);
+      h = Math.imul(h, 0x01000193);
+    }
+    h ^= h >>> 16;
+    h = Math.imul(h, 0x45d9f3b);
+    h ^= h >>> 16;
+    var hex = ((h >>> 0) & 0xffff).toString(16).toUpperCase();
+    while (hex.length < 4) hex = '0' + hex;
+    return '#' + hex;
+  }
+
   function mensajePedido(){
     var t = totales();
     var lineas = ['Hola, quiero pedir desde la ' + nombreMesa + ':', ''];
     orden.forEach(function(clave){
       var item = carrito[clave];
-      lineas.push('• ' + item.cantidad + ' × ' + item.nombre + ' — ' + dinero(item.cantidad * item.precio));
+      lineas.push(item.cantidad + ' × ' + item.nombre + ' (' + dinero(item.precio) + ' c/u) — ' + dinero(item.cantidad * item.precio));
       if (item.extras) lineas.push('   Extras: ' + item.extras);
       if (item.nota && item.nota.trim()) lineas.push('   Nota: ' + item.nota.trim());
     });
     lineas.push('');
     lineas.push('Subtotal: ' + dinero(t.subtotal));
     if (t.propina > 0) lineas.push('Propina (' + propinaPorcentaje + '%): ' + dinero(t.propina));
-    lineas.push('Total: ' + dinero(t.total));
+    lineas.push('TOTAL: ' + dinero(t.total));
     lineas.push('Tiempo estimado: unos 15 minutos.');
+    lineas.push('Código de verificación: ' + codigoVerificacion(t));
     lineas.push('¡Gracias!');
     return lineas.join('\n');
   }
