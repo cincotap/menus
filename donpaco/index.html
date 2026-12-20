@@ -512,7 +512,7 @@
   <div class="promo" id="promo" hidden>
     <span class="promo-titulo">★ Promoción de hoy ★</span>
     <span class="promo-texto">Hoy: Pozole <b>2x1</b></span>
-    <span class="promo-nota">Promoción válida todos los días de 9:00 a.m. a 10:00 p.m.</span>
+    <span class="promo-nota">Promoción válida todos los días de 9:00 a.m. a 10:00 p.m. El 2x1 se descuenta automáticamente en tu pedido.</span>
   </div>
 
   <header class="portada">
@@ -974,12 +974,13 @@
     </div>
 
     <div class="cuenta-fila"><span>Subtotal</span><span id="resumen-subtotal">$0</span></div>
+    <div class="cuenta-fila" id="fila-descuento" hidden><span>Promoción Pozole 2x1</span><span id="resumen-descuento">-$0</span></div>
     <div class="cuenta-fila" id="fila-propina" hidden><span id="etiqueta-propina">Propina</span><span id="resumen-propina">$0</span></div>
     <div class="total-fila">
       <span>Total</span>
       <span class="monto" id="resumen-total">$0</span>
     </div>
-    <p class="nota-promo">La promoción del día (Pozole 2x1, de 9:00 a.m. a 10:00 p.m.) se aplica al pagar. Aceptamos efectivo y tarjeta.</p>
+    <p class="nota-promo">La promoción Pozole 2x1 se descuenta automáticamente todos los días de 9:00 a.m. a 10:00 p.m. Aceptamos efectivo y tarjeta.</p>
     <p class="tiempo">Tu pedido tarda unos <b>15 minutos</b> en estar listo.</p>
 
     <a class="btn-whatsapp deshabilitado" id="btn-whatsapp" href="#" target="_blank" rel="noopener" aria-disabled="true">Pedir por WhatsApp</a>
@@ -1160,21 +1161,42 @@
   var listaItems = document.getElementById('lista-items');
   var resumenVacio = document.getElementById('resumen-vacio');
   var resumenSubtotal = document.getElementById('resumen-subtotal');
+  var filaDescuento = document.getElementById('fila-descuento');
+  var resumenDescuento = document.getElementById('resumen-descuento');
   var filaPropina = document.getElementById('fila-propina');
   var etiquetaPropina = document.getElementById('etiqueta-propina');
   var resumenPropina = document.getElementById('resumen-propina');
   var resumenTotal = document.getElementById('resumen-total');
   var btnWhatsApp = document.getElementById('btn-whatsapp');
 
+  // Promoción Pozole 2x1: todos los días de 9:00 a.m. a 10:00 p.m.
+  // Por cada par de pozoles se descuenta el de menor precio.
+  function promocionPozoleActiva(ahora){
+    ahora = ahora || new Date();
+    var hora = ahora.getHours() + ahora.getMinutes() / 60;
+    return hora >= HORA_APERTURA && hora < HORA_CIERRE;
+  }
+  function descuentoPozole2x1(precios, activa){
+    if (!activa || precios.length < 2) return 0;
+    var ordenados = precios.slice().sort(function(a, b){ return b - a; });
+    var descuento = 0;
+    for (var i = 1; i < ordenados.length; i += 2) descuento += ordenados[i];
+    return descuento;
+  }
   function totales(){
-    var articulos = 0, subtotal = 0;
+    var articulos = 0, subtotal = 0, preciosPozole = [];
     orden.forEach(function(clave){
       var item = carrito[clave];
       articulos += item.cantidad;
       subtotal += item.cantidad * item.precio;
+      if (item.nombre === 'Pozole rojo (Grande)' || item.nombre === 'Pozole rojo (Chico)') {
+        var precioPozole = item.precioBase || item.precio;
+        for (var i = 0; i < item.cantidad; i++) preciosPozole.push(precioPozole);
+      }
     });
-    var propina = Math.round(subtotal * propinaPorcentaje / 100);
-    return { articulos: articulos, subtotal: subtotal, propina: propina, total: subtotal + propina };
+    var descuento = descuentoPozole2x1(preciosPozole, promocionPozoleActiva());
+    var propina = Math.round((subtotal - descuento) * propinaPorcentaje / 100);
+    return { articulos: articulos, subtotal: subtotal, descuento: descuento, propina: propina, total: subtotal - descuento + propina };
   }
 
   // Folio del pedido: código corto calculado desde la mesa, los artículos,
@@ -1194,6 +1216,7 @@
       );
     });
     partes.push('subtotal:' + t.subtotal);
+    partes.push('descuento-pozole-2x1:' + t.descuento);
     partes.push('propina:' + propinaPorcentaje + '%=' + t.propina);
     partes.push('total:' + t.total);
     var texto = partes.join('||');
@@ -1269,6 +1292,7 @@
     });
     lineas.push('');
     lineas.push('Subtotal: ' + dinero(t.subtotal));
+    if (t.descuento > 0) lineas.push('Promoción Pozole 2x1: -' + dinero(t.descuento));
     if (t.propina > 0) lineas.push('Propina (' + propinaPorcentaje + '%): ' + dinero(t.propina));
     lineas.push('TOTAL: ' + dinero(t.total) + ' (' + numeroEnLetra(t.total) + ')');
     lineas.push('Tiempo estimado: unos 15 minutos.');
@@ -1309,6 +1333,8 @@
     document.getElementById('confirmar-limpiar').hidden = true;
     document.getElementById('propina').style.display = t.articulos === 0 ? 'none' : 'block';
     resumenSubtotal.textContent = dinero(t.subtotal);
+    filaDescuento.hidden = t.descuento === 0;
+    resumenDescuento.textContent = '-' + dinero(t.descuento);
     filaPropina.hidden = t.propina === 0;
     etiquetaPropina.textContent = 'Propina (' + propinaPorcentaje + '%)';
     resumenPropina.textContent = dinero(t.propina);
