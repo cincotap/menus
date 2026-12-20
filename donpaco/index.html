@@ -155,6 +155,7 @@
   body.sin-codigo .opciones,
   body.sin-codigo .servicio,
   body.sin-codigo .btn-cuenta-flotante,
+  body.sin-codigo .btn-mesero-flotante,
   body.sin-codigo .barra-pedido{display:none !important}
   .activar-pedido{margin-top:14px}
   .activar-pedido .campos{display:flex;flex-wrap:wrap;gap:9px;justify-content:center}
@@ -321,10 +322,26 @@
   .btn-cuenta-flotante:active{transform:scale(.97);background:#ffe9b0}
   .btn-cuenta-flotante:focus-visible{outline:3px solid var(--rojo);outline-offset:2px}
 
+  /* ---------- Botón flotante circular: llamar al mesero ---------- */
+  .btn-mesero-flotante{
+    position:fixed;z-index:31;
+    right:max(12px, calc(50% - 310px + 12px));
+    top:calc(146px + env(safe-area-inset-top,0px));
+    width:66px;height:66px;border-radius:50%;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    text-decoration:none;color:#fff;background:var(--rojo);
+    border:2px solid #fff;
+    box-shadow:0 8px 22px rgba(43,22,8,.38);-webkit-tap-highlight-color:transparent;
+  }
+  .btn-mesero-flotante svg{flex:none}
+  .btn-mesero-flotante span{font-size:12px;font-weight:800;line-height:1;letter-spacing:.02em}
+  .btn-mesero-flotante:active{transform:scale(.94);background:var(--rojo-oscuro)}
+  .btn-mesero-flotante:focus-visible{outline:3px solid var(--dorado);outline-offset:2px}
+
   /* ---------- Aviso de agregado ---------- */
   .aviso{
     position:fixed;left:50%;bottom:calc(104px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
-    transform:translate(-50%,16px);z-index:40;max-width:calc(100% - 40px);
+    transform:translate(-50%,16px);z-index:60;max-width:calc(100% - 40px);
     background:var(--tinta);color:#fff;font-size:16.5px;font-weight:700;text-align:center;
     padding:13px 22px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
     box-shadow:0 8px 24px rgba(0,0,0,.35);
@@ -409,6 +426,28 @@
     color:var(--rojo-oscuro);background:none;border:none;padding:12px;cursor:pointer;
   }
   .resumen .ejemplo{display:block;margin-top:6px;text-align:center;font-size:13.5px;color:var(--suave)}
+  .btn-limpiar{
+    display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:16px;
+    font-family:inherit;font-size:17px;font-weight:800;color:var(--rojo);
+    background:#fff;border:2px solid var(--rojo);border-radius:999px;
+    padding:13px 20px;min-height:54px;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  .btn-limpiar:active{transform:scale(.98);background:#fbe3e3}
+  .btn-limpiar[hidden]{display:none}
+  .confirmar-limpiar{
+    margin-top:16px;background:#fbe3e3;border:2px solid var(--rojo);border-radius:18px;
+    padding:16px;text-align:center;
+  }
+  .confirmar-limpiar[hidden]{display:none}
+  .confirmar-limpiar p{margin:0;font-size:17px;font-weight:800;color:var(--rojo-oscuro);line-height:1.4}
+  .confirmar-limpiar .fila-confirmar{display:flex;gap:10px;margin-top:13px}
+  .confirmar-limpiar button{
+    flex:1;font-family:inherit;font-size:16.5px;font-weight:800;border-radius:999px;
+    padding:13px 10px;min-height:52px;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  .confirmar-limpiar .si-limpiar{background:var(--rojo);color:#fff;border:2px solid var(--rojo)}
+  .confirmar-limpiar .no-limpiar{background:#fff;color:var(--rojo-oscuro);border:2px solid var(--linea)}
+  .confirmar-limpiar button:active{transform:scale(.97)}
 
   /* ---------- Selector del platillo (tamaño, extras, nota) ---------- */
   .selector .selector-desc{margin:6px 0 0;font-size:16.5px;line-height:1.45;color:var(--suave)}
@@ -890,6 +929,12 @@
   Pedir la cuenta
 </a>
 
+<!-- ============ BOTÓN FLOTANTE CIRCULAR: LLAMAR AL MESERO ============ -->
+<a class="btn-mesero-flotante" id="btn-mesero-flotante" href="#" target="_blank" rel="noopener" aria-label="Llamar al mesero por WhatsApp">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg>
+  <span>Mesero</span>
+</a>
+
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 
 <!-- ============ RESUMEN DEL PEDIDO ============ -->
@@ -906,6 +951,18 @@
 
     <p class="vacio-msg" id="resumen-vacio">Todavía no agregas platillos.<br>Toca lo que se te antoje para agregarlo.</p>
     <ul class="items" id="lista-items"></ul>
+
+    <button type="button" class="btn-limpiar" id="btn-limpiar" hidden>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg>
+      Limpiar carrito
+    </button>
+    <div class="confirmar-limpiar" id="confirmar-limpiar" hidden>
+      <p>¿Seguro que quieres vaciar todo tu pedido?</p>
+      <div class="fila-confirmar">
+        <button type="button" class="si-limpiar" id="btn-si-limpiar">Sí, limpiar</button>
+        <button type="button" class="no-limpiar" id="btn-no-limpiar">Cancelar</button>
+      </div>
+    </div>
 
     <div class="propina" id="propina">
       <span class="propina-titulo">Propina sugerida (opcional)</span>
@@ -1062,9 +1119,11 @@
     );
     document.getElementById('btn-cuenta').href = enlaceCuenta;
     document.getElementById('btn-cuenta-flotante').href = enlaceCuenta;
-    document.getElementById('btn-mesero').href = enlaceWhatsApp(
+    var enlaceMesero = enlaceWhatsApp(
       'Hola, soy de la ' + nombreMesa + '. ¿Podría venir el mesero, por favor? ¡Gracias!'
     );
+    document.getElementById('btn-mesero').href = enlaceMesero;
+    document.getElementById('btn-mesero-flotante').href = enlaceMesero;
   }
   actualizarEnlacesServicio();
 
@@ -1246,6 +1305,8 @@
     }
 
     resumenVacio.style.display = t.articulos === 0 ? 'block' : 'none';
+    document.getElementById('btn-limpiar').hidden = t.articulos === 0;
+    document.getElementById('confirmar-limpiar').hidden = true;
     document.getElementById('propina').style.display = t.articulos === 0 ? 'none' : 'block';
     resumenSubtotal.textContent = dinero(t.subtotal);
     filaPropina.hidden = t.propina === 0;
@@ -1334,6 +1395,32 @@
     }
     pintar();
   }
+
+  // Limpiar el carrito desde la ventana del pedido, con confirmación
+  document.getElementById('btn-limpiar').addEventListener('click', function(){
+    this.hidden = true;
+    document.getElementById('confirmar-limpiar').hidden = false;
+    document.getElementById('btn-no-limpiar').focus();
+  });
+  document.getElementById('btn-no-limpiar').addEventListener('click', function(){
+    document.getElementById('confirmar-limpiar').hidden = true;
+    var btn = document.getElementById('btn-limpiar');
+    btn.hidden = totales().articulos === 0;
+    btn.focus();
+  });
+  document.getElementById('btn-si-limpiar').addEventListener('click', function(){
+    carrito = {};
+    orden = [];
+    propinaPorcentaje = 0;
+    document.querySelectorAll('[data-propina]').forEach(function(btn){
+      var activo = btn.getAttribute('data-propina') === '0';
+      btn.classList.toggle('seleccionada', activo);
+      btn.setAttribute('aria-pressed', activo ? 'true' : 'false');
+    });
+    pintar();
+    mostrarAviso('Tu carrito quedó limpio');
+    document.getElementById('btn-seguir').focus();
+  });
 
   // Propina sugerida opcional: 0%, 10% o 15%
   document.querySelectorAll('[data-propina]').forEach(function(btn){
