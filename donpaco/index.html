@@ -205,8 +205,13 @@
   .precio-grande{font-size:32px;font-weight:800;color:var(--rojo);white-space:nowrap}
   .fila-titulo{display:flex;justify-content:space-between;align-items:baseline;gap:14px}
 
-  /* ---------- Tamaños y extras ---------- */
-  .opciones,.extras{margin-top:16px}
+  /* ---------- Tamaños y extras ----------
+     Los tamaños/extras de la tarjeta son solo datos: la elección se hace
+     en el selector que se abre al tocar el platillo. */
+  .opciones,.extras{display:none}
+  .tamanos .tam .btn-mas{display:none}
+  body:not(.sin-codigo) .destacado:not(.agotado){cursor:pointer}
+  body.sin-codigo .fondo-selector{display:none !important}
   .opciones .opciones-titulo,.extras .extras-titulo{
     display:block;font-size:15px;font-weight:800;color:var(--suave);
     text-transform:uppercase;letter-spacing:.06em;margin-bottom:9px;
@@ -405,6 +410,56 @@
   }
   .resumen .ejemplo{display:block;margin-top:6px;text-align:center;font-size:13.5px;color:var(--suave)}
 
+  /* ---------- Selector del platillo (tamaño, extras, nota) ---------- */
+  .selector .selector-desc{margin:6px 0 0;font-size:16.5px;line-height:1.45;color:var(--suave)}
+  .selector .grupo{margin-top:20px}
+  .selector .grupo-titulo{display:block;font-size:15px;font-weight:800;color:var(--suave);text-transform:uppercase;letter-spacing:.06em;margin-bottom:9px}
+  .selector .fila-tamanos{display:flex;flex-wrap:wrap;gap:8px}
+  .selector .tamano-opcion{
+    flex:1 1 30%;font-family:inherit;font-size:16.5px;font-weight:800;color:var(--rojo-oscuro);
+    background:var(--crema);border:2px solid var(--linea);border-radius:16px;
+    padding:12px 8px;min-height:58px;cursor:pointer;-webkit-tap-highlight-color:transparent;line-height:1.25;
+  }
+  .selector .tamano-opcion small{display:block;font-size:15px;color:var(--suave);font-weight:700;margin-top:2px}
+  .selector .tamano-opcion.seleccionado{background:var(--rojo);border-color:var(--rojo);color:#fff}
+  .selector .tamano-opcion.seleccionado small{color:#ffe9c4}
+  .selector .tamano-opcion:active{transform:scale(.97)}
+  .selector .lista-extras{display:flex;flex-direction:column;gap:8px}
+  .selector .extra-opcion{
+    display:flex;align-items:center;gap:12px;width:100%;text-align:left;font-family:inherit;
+    font-size:17px;font-weight:700;color:var(--tinta);background:#fff;
+    border:2px solid var(--linea);border-radius:16px;padding:13px 16px;min-height:56px;
+    cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  .selector .extra-opcion .marca{
+    flex:none;width:28px;height:28px;border-radius:9px;border:2px solid var(--dorado);
+    display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#fff;line-height:1;
+  }
+  .selector .extra-opcion .extra-nombre{flex:1;min-width:0}
+  .selector .extra-opcion .extra-precio{flex:none;font-weight:800;color:var(--rojo)}
+  .selector .extra-opcion.seleccionado{border-color:var(--rojo);background:var(--crema)}
+  .selector .extra-opcion.seleccionado .marca{background:var(--rojo);border-color:var(--rojo)}
+  .selector .extra-opcion:active{transform:scale(.99)}
+  .selector .fila-cantidad{display:flex;align-items:center;gap:14px}
+  .selector .fila-cantidad .cantidad{display:flex;align-items:center;gap:6px}
+  .selector .fila-cantidad .cantidad button{
+    width:48px;height:48px;border-radius:50%;border:2px solid var(--dorado);background:#fff;
+    font-family:inherit;font-size:26px;font-weight:800;color:var(--rojo);cursor:pointer;line-height:1;
+    display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;
+  }
+  .selector .fila-cantidad .cantidad .num{min-width:34px;text-align:center;font-size:22px;font-weight:800}
+  .selector .fila-cantidad .precio-unitario{font-size:16px;font-weight:700;color:var(--suave)}
+  .selector .nota-campo{
+    width:100%;font-family:inherit;font-size:17px;color:var(--tinta);
+    background:#fff;border:2px solid var(--linea);border-radius:14px;padding:13px 14px;min-height:52px;outline:none;
+  }
+  .selector .nota-campo:focus{border-color:var(--dorado)}
+  .selector .btn-agregar{margin-top:22px;font-size:19px;min-height:62px;position:sticky;bottom:12px;z-index:2}
+  .selector .cancelar{
+    display:block;width:100%;margin-top:10px;font-family:inherit;font-size:17px;font-weight:800;
+    color:var(--rojo-oscuro);background:none;border:none;padding:12px;cursor:pointer;
+  }
+
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
     .aviso{transition:none}
@@ -456,7 +511,7 @@
 
   <main>
 
-    <p class="mesa-info" id="mesa-info">Estás en la <b data-mesa>Mesa 1</b>. Toca el botón <b>+</b> de cada platillo para armar tu pedido.</p>
+    <p class="mesa-info" id="mesa-info">Estás en la <b data-mesa>Mesa 1</b>. Toca un platillo para elegir su tamaño y extras, y agregarlo a tu pedido.</p>
 
     <p class="pagos">Aceptamos <span class="pago">Efectivo</span> <span class="pago">Tarjeta</span></p>
 
@@ -823,7 +878,7 @@
     <span class="cuenta-articulos" id="barra-cantidad">0</span>
     <span class="textos">
       <b id="barra-titulo">Tu pedido está vacío</b>
-      <small id="barra-detalle">Toca + en un platillo para agregarlo</small>
+      <small id="barra-detalle">Toca un platillo para agregarlo</small>
     </span>
     <span class="total" id="barra-total">$0</span>
   </button>
@@ -849,7 +904,7 @@
       <button type="button" class="cerrar" id="btn-cerrar" aria-label="Cerrar resumen del pedido">✕</button>
     </div>
 
-    <p class="vacio-msg" id="resumen-vacio">Todavía no agregas platillos.<br>Toca el botón <b>+</b> de lo que se te antoje.</p>
+    <p class="vacio-msg" id="resumen-vacio">Todavía no agregas platillos.<br>Toca lo que se te antoje para agregarlo.</p>
     <ul class="items" id="lista-items"></ul>
 
     <div class="propina" id="propina">
@@ -873,6 +928,23 @@
     <a class="btn-whatsapp deshabilitado" id="btn-whatsapp" href="#" target="_blank" rel="noopener" aria-disabled="true">Pedir por WhatsApp</a>
     <button type="button" class="seguir" id="btn-seguir">Seguir viendo el menú</button>
     <span class="ejemplo">Al tocar el botón se abre WhatsApp con tu pedido listo para enviar. El mesero confirma tu mesa antes de preparar tu comida.</span>
+  </div>
+</div>
+
+<!-- ============ SELECTOR DEL PLATILLO ============ -->
+<div class="fondo-resumen fondo-selector" id="fondo-selector" hidden>
+  <div class="resumen selector" role="dialog" aria-modal="true" aria-labelledby="selector-titulo">
+    <div class="asa" aria-hidden="true"></div>
+    <div class="cabecera">
+      <div>
+        <h2 id="selector-titulo">Platillo</h2>
+        <p class="selector-desc" id="selector-desc"></p>
+      </div>
+      <button type="button" class="cerrar" id="btn-cerrar-selector" aria-label="Cerrar sin agregar">✕</button>
+    </div>
+    <div id="selector-cuerpo"></div>
+    <button type="button" class="btn-agregar" id="btn-confirmar-selector">Agregar al pedido</button>
+    <button type="button" class="cancelar" id="btn-cancelar-selector">Cancelar</button>
   </div>
 </div>
 
@@ -939,7 +1011,7 @@
       document.body.classList.remove('sin-codigo');
       pintarNombreMesa();
       document.getElementById('mesa-info').innerHTML =
-        'Estás en la <b data-mesa>' + nombreMesa + '</b>. Toca el botón <b>+</b> de cada platillo para armar tu pedido.';
+        'Estás en la <b data-mesa>' + nombreMesa + '</b>. Toca un platillo para elegir su tamaño y extras, y agregarlo a tu pedido.';
       actualizarEnlacesServicio();
       pintar();
       mostrarAviso('Pedido activado para la ' + nombreMesa);
@@ -1016,28 +1088,6 @@
     document.getElementById('sin-resultados').classList.toggle('visible', visibles === 0);
   });
 
-  // ====== Tamaños y extras (botones que se prenden y apagan) ======
-  document.querySelectorAll('.opcion').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      var grupo = btn.closest('.opciones');
-      grupo.querySelectorAll('.opcion').forEach(function(otra){
-        otra.classList.remove('seleccionada');
-        otra.setAttribute('aria-pressed', 'false');
-      });
-      btn.classList.add('seleccionada');
-      btn.setAttribute('aria-pressed', 'true');
-      var tarjeta = btn.closest('.destacado');
-      var precioVisible = tarjeta.querySelector('[data-precio-visible]');
-      if (precioVisible) precioVisible.textContent = dinero(parseInt(btn.getAttribute('data-precio-tamano'), 10));
-    });
-  });
-  document.querySelectorAll('.extra').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      var activo = btn.classList.toggle('seleccionado');
-      btn.setAttribute('aria-pressed', activo ? 'true' : 'false');
-    });
-  });
-
   // ====== Carrito ======
   var carrito = {}; // clave -> { nombre, extras, precio, cantidad, nota }
   var orden = [];   // orden en que se agregaron
@@ -1068,11 +1118,11 @@
     return { articulos: articulos, subtotal: subtotal, propina: propina, total: subtotal + propina };
   }
 
-  // Sello del pedido: código corto calculado desde la mesa, los artículos,
+  // Folio del pedido: código corto calculado desde la mesa, los artículos,
   // cantidades, extras, notas y el total. Si el cliente edita el mensaje de
-  // WhatsApp (un platillo, un extra o el total), el código ya no corresponde
+  // WhatsApp (un platillo, un extra o el total), el folio ya no corresponde
   // a ese pedido y el negocio lo nota al revisar que la lista cuadre.
-  function codigoVerificacion(t){
+  function folioPedido(t){
     var partes = ['don-paco|cincotap', nombreMesa];
     orden.forEach(function(clave){
       var item = carrito[clave];
@@ -1102,22 +1152,70 @@
     return '#' + hex;
   }
 
+  // Total en letra (español), para que cambiar un dígito del número se
+  // note a ojo: el número y la letra dejarían de coincidir.
+  function numeroEnLetra(n){
+    var unidades = ['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve',
+      'diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve',
+      'veinte','veintiuno','veintidós','veintitrés','veinticuatro','veinticinco','veintiséis','veintisiete','veintiocho','veintinueve'];
+    var decenas = ['','','','treinta','cuarenta','cincuenta','sesenta','setenta','ochenta','noventa'];
+    var centenas = ['','ciento','doscientos','trescientos','cuatrocientos','quinientos','seiscientos','setecientos','ochocientos','novecientos'];
+    function menorQueMil(x){
+      if (x === 100) return 'cien';
+      var partes = [];
+      var c = Math.floor(x / 100), resto = x % 100;
+      if (c) partes.push(centenas[c]);
+      if (resto) {
+        if (resto < 30) partes.push(unidades[resto]);
+        else {
+          var d = Math.floor(resto / 10), u = resto % 10;
+          partes.push(decenas[d] + (u ? ' y ' + unidades[u] : ''));
+        }
+      }
+      return partes.join(' ');
+    }
+    // "uno" se apocopa a "un" (y "veintiuno" a "veintiún") antes de
+    // "pesos", "mil" o "millones": un peso, veintiún pesos, ciento un mil.
+    function apocopar(texto){
+      return texto.replace(/veintiuno$/, 'veintiún').replace(/(^| )uno$/, '$1un');
+    }
+    n = Math.round(n);
+    if (n === 0) return 'cero pesos';
+    var partes = [];
+    var millones = Math.floor(n / 1000000);
+    var miles = Math.floor((n % 1000000) / 1000);
+    var resto = n % 1000;
+    if (millones) partes.push(millones === 1 ? 'un millón' : apocopar(menorQueMil(millones)) + ' millones');
+    if (miles) partes.push(miles === 1 ? 'mil' : apocopar(menorQueMil(miles)) + ' mil');
+    if (resto) partes.push(apocopar(menorQueMil(resto)));
+    return partes.join(' ') + (millones && !miles && !resto ? ' de pesos' : (n === 1 ? ' peso' : ' pesos'));
+  }
+
   function mensajePedido(){
     var t = totales();
     var lineas = ['Hola, quiero pedir desde la ' + nombreMesa + ':', ''];
     orden.forEach(function(clave){
       var item = carrito[clave];
-      lineas.push(item.cantidad + ' × ' + item.nombre + ' (' + dinero(item.precio) + ' c/u) — ' + dinero(item.cantidad * item.precio));
-      if (item.extras) lineas.push('   Extras: ' + item.extras);
+      var extras = item.extrasDetalle || [];
+      lineas.push(item.cantidad + ' × ' + item.nombre +
+        (extras.length === 0 && item.cantidad > 1 ? ' (' + dinero(item.precio) + ' c/u)' : '') +
+        ' — ' + dinero(item.cantidad * item.precio));
+      if (extras.length) {
+        lineas.push('   Platillo: ' + dinero(item.precioBase) + ' c/u');
+        extras.forEach(function(extra){
+          lineas.push('   + ' + extra.nombre + ' — ' + dinero(extra.precio) + ' c/u');
+        });
+      }
       if (item.nota && item.nota.trim()) lineas.push('   Nota: ' + item.nota.trim());
     });
     lineas.push('');
     lineas.push('Subtotal: ' + dinero(t.subtotal));
     if (t.propina > 0) lineas.push('Propina (' + propinaPorcentaje + '%): ' + dinero(t.propina));
-    lineas.push('TOTAL: ' + dinero(t.total));
+    lineas.push('TOTAL: ' + dinero(t.total) + ' (' + numeroEnLetra(t.total) + ')');
     lineas.push('Tiempo estimado: unos 15 minutos.');
-    lineas.push('Código de verificación: ' + codigoVerificacion(t));
+    lineas.push('Folio del pedido: ' + folioPedido(t));
     lineas.push('¡Gracias!');
+    lineas.push('Cobrar según la lista de platillos; el mesero confirma en la mesa.');
     return lineas.join('\n');
   }
 
@@ -1141,7 +1239,7 @@
     btnBarra.classList.toggle('vacio', t.articulos === 0);
     if (t.articulos === 0) {
       barraTitulo.textContent = 'Tu pedido está vacío';
-      barraDetalle.textContent = 'Toca + en un platillo para agregarlo';
+      barraDetalle.textContent = 'Toca un platillo para agregarlo';
     } else {
       barraTitulo.textContent = 'Ver mi pedido';
       barraDetalle.textContent = t.articulos + (t.articulos === 1 ? ' artículo' : ' artículos') + ' · ' + nombreMesa;
@@ -1260,47 +1358,296 @@
     avisoTimer = setTimeout(function(){ aviso.classList.remove('visible'); }, 1800);
   }
 
-  document.querySelectorAll('[data-agregar]').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      if (!autorizado) return;
-      var tarjeta = btn.closest('.destacado');
-      var nombre = btn.getAttribute('data-nombre');
-      var precio = parseInt(btn.getAttribute('data-precio'), 10);
+  // ====== Selector por platillo: tamaño, extras, nota y precio sumado ======
+  // Tocar un platillo (o su botón) abre el selector; el orden no bloquea:
+  // se elige tamaño, se prenden/apagan extras y al final se agrega con el
+  // precio ya sumado. Los datos salen de la propia tarjeta del menú.
+  var fondoSelector = document.getElementById('fondo-selector');
+  var selectorCuerpo = document.getElementById('selector-cuerpo');
+  var btnConfirmarSelector = document.getElementById('btn-confirmar-selector');
+  var selectorActual = null;
+  var ultimoEnfoque = null;
 
-      // Tamaño elegido en la tarjeta (si el platillo tiene opciones)
-      var tamano = tarjeta ? tarjeta.querySelector('.opcion.seleccionada') : null;
-      if (tamano) {
-        nombre = nombre + ' (' + tamano.getAttribute('data-tamano') + ')';
-        precio = parseInt(tamano.getAttribute('data-precio-tamano'), 10);
-      }
-
-      // Extras elegidos en la tarjeta
-      var extras = [];
-      if (tarjeta) {
-        tarjeta.querySelectorAll('.extra.seleccionado').forEach(function(extra){
-          extras.push(extra.getAttribute('data-extra-nombre'));
-          precio += parseInt(extra.getAttribute('data-extra-precio'), 10);
+  function datosPlatillo(tarjeta){
+    var titulo = tarjeta.querySelector('h3');
+    var descripcion = tarjeta.querySelector('.cuerpo > p');
+    var boton = tarjeta.querySelector('.btn-agregar[data-agregar]') || tarjeta.querySelector('[data-agregar]');
+    if (!boton) return null;
+    var nombreBase = boton.getAttribute('data-nombre');
+    var tamanos = [];
+    // Platillos con cajas de tamaño (pozole, carne en su jugo)
+    tarjeta.querySelectorAll('.tamanos .tam').forEach(function(caja){
+      var btnTam = caja.querySelector('[data-agregar]');
+      if (!btnTam) return;
+      tamanos.push({
+        etiqueta: caja.querySelector('b').textContent.trim(),
+        nombre: btnTam.getAttribute('data-nombre'),
+        precio: parseInt(btnTam.getAttribute('data-precio'), 10)
+      });
+    });
+    // Platillos con opciones de tamaño (enchiladas, bebidas)
+    if (!tamanos.length) {
+      tarjeta.querySelectorAll('.opcion').forEach(function(opcion){
+        tamanos.push({
+          etiqueta: opcion.getAttribute('data-tamano'),
+          nombre: nombreBase + ' (' + opcion.getAttribute('data-tamano') + ')',
+          precio: parseInt(opcion.getAttribute('data-precio-tamano'), 10)
         });
-      }
-      var extrasTexto = extras.join(', ');
-      var clave = nombre + '|' + extrasTexto;
+      });
+    }
+    if (!tamanos.length) {
+      tamanos.push({ etiqueta: '', nombre: nombreBase, precio: parseInt(boton.getAttribute('data-precio'), 10) });
+    }
+    var extras = [];
+    tarjeta.querySelectorAll('.extra').forEach(function(extra){
+      extras.push({
+        nombre: extra.getAttribute('data-extra-nombre'),
+        precio: parseInt(extra.getAttribute('data-extra-precio'), 10),
+        seleccionado: false
+      });
+    });
+    return {
+      titulo: titulo ? titulo.textContent.trim() : nombreBase,
+      descripcion: descripcion ? descripcion.textContent.trim() : '',
+      tamanos: tamanos,
+      extras: extras,
+      tamanoIdx: 0,
+      cantidad: 1,
+      nota: ''
+    };
+  }
 
-      if (!carrito[clave]) {
-        carrito[clave] = { nombre: nombre, extras: extrasTexto, precio: precio, cantidad: 0, nota: '' };
-        orden.push(clave);
-      }
-      carrito[clave].cantidad += 1;
+  function precioUnitarioSelector(){
+    var precio = selectorActual.tamanos[selectorActual.tamanoIdx].precio;
+    selectorActual.extras.forEach(function(extra){
+      if (extra.seleccionado) precio += extra.precio;
+    });
+    return precio;
+  }
 
-      // Los extras se apagan después de agregar, para no repetirlos sin querer
-      if (tarjeta) {
-        tarjeta.querySelectorAll('.extra.seleccionado').forEach(function(extra){
-          extra.classList.remove('seleccionado');
-          extra.setAttribute('aria-pressed', 'false');
+  function pintarSelector(enfocar){
+    // enfocar: [selectorCss, índice] para no perder el foco al repintar
+    var d = selectorActual;
+    document.getElementById('selector-titulo').textContent = d.titulo;
+    document.getElementById('selector-desc').textContent = d.descripcion;
+    selectorCuerpo.innerHTML = '';
+
+    if (d.tamanos.length > 1 || d.tamanos[0].etiqueta) {
+      var grupoTam = document.createElement('div');
+      grupoTam.className = 'grupo';
+      var tituloTam = document.createElement('span');
+      tituloTam.className = 'grupo-titulo';
+      tituloTam.textContent = '1. Elige el tamaño';
+      grupoTam.appendChild(tituloTam);
+      var filaTam = document.createElement('div');
+      filaTam.className = 'fila-tamanos';
+      d.tamanos.forEach(function(tam, idx){
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tamano-opcion' + (idx === d.tamanoIdx ? ' seleccionado' : '');
+        btn.setAttribute('aria-pressed', idx === d.tamanoIdx ? 'true' : 'false');
+        btn.textContent = tam.etiqueta;
+        var precio = document.createElement('small');
+        precio.textContent = dinero(tam.precio);
+        btn.appendChild(precio);
+        btn.addEventListener('click', function(){
+          d.tamanoIdx = idx;
+          pintarSelector(['.tamano-opcion', idx]);
         });
-      }
+        filaTam.appendChild(btn);
+      });
+      grupoTam.appendChild(filaTam);
+      selectorCuerpo.appendChild(grupoTam);
+    }
 
-      pintar();
-      mostrarAviso('✓ ' + nombre + ' agregado');
+    if (d.extras.length) {
+      var grupoExtras = document.createElement('div');
+      grupoExtras.className = 'grupo';
+      var tituloExtras = document.createElement('span');
+      tituloExtras.className = 'grupo-titulo';
+      tituloExtras.textContent = (d.tamanos.length > 1 || d.tamanos[0].etiqueta ? '2. ' : '') + 'Extras (opcional)';
+      grupoExtras.appendChild(tituloExtras);
+      var lista = document.createElement('div');
+      lista.className = 'lista-extras';
+      d.extras.forEach(function(extra, idxExtra){
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'extra-opcion' + (extra.seleccionado ? ' seleccionado' : '');
+        btn.setAttribute('aria-pressed', extra.seleccionado ? 'true' : 'false');
+        var marca = document.createElement('span');
+        marca.className = 'marca';
+        marca.setAttribute('aria-hidden', 'true');
+        marca.textContent = extra.seleccionado ? '✓' : '';
+        var nombre = document.createElement('span');
+        nombre.className = 'extra-nombre';
+        nombre.textContent = extra.nombre;
+        var precio = document.createElement('span');
+        precio.className = 'extra-precio';
+        precio.textContent = '+' + dinero(extra.precio);
+        btn.appendChild(marca);
+        btn.appendChild(nombre);
+        btn.appendChild(precio);
+        btn.addEventListener('click', function(){
+          extra.seleccionado = !extra.seleccionado;
+          pintarSelector(['.extra-opcion', idxExtra]);
+        });
+        lista.appendChild(btn);
+      });
+      grupoExtras.appendChild(lista);
+      selectorCuerpo.appendChild(grupoExtras);
+    }
+
+    var grupoCantidad = document.createElement('div');
+    grupoCantidad.className = 'grupo';
+    var tituloCantidad = document.createElement('span');
+    tituloCantidad.className = 'grupo-titulo';
+    tituloCantidad.textContent = 'Cantidad';
+    grupoCantidad.appendChild(tituloCantidad);
+    var filaCantidad = document.createElement('div');
+    filaCantidad.className = 'fila-cantidad';
+    var stepper = document.createElement('div');
+    stepper.className = 'cantidad';
+    var menos = document.createElement('button');
+    menos.type = 'button';
+    menos.textContent = '−';
+    menos.setAttribute('aria-label', 'Quitar uno');
+    menos.className = 'btn-menos-cantidad';
+    menos.addEventListener('click', function(){
+      if (d.cantidad > 1) { d.cantidad -= 1; pintarSelector(['.btn-menos-cantidad', 0]); }
+    });
+    var num = document.createElement('span');
+    num.className = 'num';
+    num.textContent = d.cantidad;
+    var mas = document.createElement('button');
+    mas.type = 'button';
+    mas.textContent = '+';
+    mas.setAttribute('aria-label', 'Agregar uno más');
+    mas.className = 'btn-mas-cantidad';
+    mas.addEventListener('click', function(){
+      if (d.cantidad < 20) { d.cantidad += 1; pintarSelector(['.btn-mas-cantidad', 0]); }
+    });
+    stepper.appendChild(menos);
+    stepper.appendChild(num);
+    stepper.appendChild(mas);
+    var unitario = document.createElement('span');
+    unitario.className = 'precio-unitario';
+    unitario.textContent = dinero(precioUnitarioSelector()) + ' cada uno';
+    filaCantidad.appendChild(stepper);
+    filaCantidad.appendChild(unitario);
+    grupoCantidad.appendChild(filaCantidad);
+    selectorCuerpo.appendChild(grupoCantidad);
+
+    var grupoNota = document.createElement('div');
+    grupoNota.className = 'grupo';
+    var tituloNota = document.createElement('label');
+    tituloNota.className = 'grupo-titulo';
+    tituloNota.setAttribute('for', 'selector-nota');
+    tituloNota.textContent = 'Nota para cocina (opcional)';
+    var campoNota = document.createElement('input');
+    campoNota.type = 'text';
+    campoNota.id = 'selector-nota';
+    campoNota.className = 'nota-campo';
+    campoNota.placeholder = 'Ejemplo: sin cebolla, poco picante…';
+    campoNota.maxLength = 120;
+    campoNota.value = d.nota;
+    campoNota.addEventListener('input', function(){ d.nota = campoNota.value; });
+    grupoNota.appendChild(tituloNota);
+    grupoNota.appendChild(campoNota);
+    selectorCuerpo.appendChild(grupoNota);
+
+    if (enfocar) {
+      var destino = selectorCuerpo.querySelectorAll(enfocar[0])[enfocar[1] || 0];
+      if (destino) destino.focus();
+    }
+    var total = precioUnitarioSelector() * d.cantidad;
+    btnConfirmarSelector.textContent = d.cantidad > 1
+      ? 'Agregar ' + d.cantidad + ' al pedido · ' + dinero(total)
+      : 'Agregar al pedido · ' + dinero(total);
+  }
+
+  function abrirSelector(tarjeta){
+    if (!autorizado) return;
+    var datos = datosPlatillo(tarjeta);
+    if (!datos) return;
+    selectorActual = datos;
+    ultimoEnfoque = document.activeElement;
+    pintarSelector();
+    fondoSelector.hidden = false;
+    document.body.classList.add('sin-scroll');
+    document.getElementById('btn-cerrar-selector').focus();
+  }
+  function cerrarSelector(){
+    fondoSelector.hidden = true;
+    selectorActual = null;
+    document.body.classList.remove('sin-scroll');
+    if (ultimoEnfoque && ultimoEnfoque.focus) ultimoEnfoque.focus();
+  }
+  document.getElementById('btn-cerrar-selector').addEventListener('click', cerrarSelector);
+  document.getElementById('btn-cancelar-selector').addEventListener('click', cerrarSelector);
+  fondoSelector.addEventListener('click', function(e){ if (e.target === fondoSelector) cerrarSelector(); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && !fondoSelector.hidden) cerrarSelector();
+  });
+
+  btnConfirmarSelector.addEventListener('click', function(){
+    if (!selectorActual || !autorizado) return;
+    var d = selectorActual;
+    var tamano = d.tamanos[d.tamanoIdx];
+    var extrasElegidos = d.extras.filter(function(extra){ return extra.seleccionado; })
+      .map(function(extra){ return { nombre: extra.nombre, precio: extra.precio }; });
+    var extrasTexto = extrasElegidos.map(function(extra){
+      return extra.nombre + ' +' + dinero(extra.precio);
+    }).join(', ');
+    var nota = d.nota.trim();
+    var precio = precioUnitarioSelector();
+    var clave = tamano.nombre + '|' + extrasTexto + '|' + nota.toLowerCase();
+    if (!carrito[clave]) {
+      carrito[clave] = {
+        nombre: tamano.nombre,
+        precioBase: tamano.precio,
+        extrasDetalle: extrasElegidos,
+        extras: extrasTexto,
+        precio: precio,
+        cantidad: 0,
+        nota: nota
+      };
+      orden.push(clave);
+    }
+    carrito[clave].cantidad += d.cantidad;
+    var nombreAgregado = tamano.nombre;
+    cerrarSelector();
+    pintar();
+    mostrarAviso('✓ ' + nombreAgregado + ' agregado');
+  });
+
+  // Tocar el platillo o su botón abre el selector (el agotado no tiene botón).
+  document.querySelectorAll('.destacado').forEach(function(tarjeta){
+    var boton = tarjeta.querySelector('.btn-agregar[data-agregar]') || tarjeta.querySelector('[data-agregar]');
+    if (!boton) return;
+    if (!tarjeta.querySelector('.btn-agregar')) {
+      // Platillos con cajas de tamaño: botón visible que abre el selector
+      var nuevo = document.createElement('button');
+      nuevo.type = 'button';
+      nuevo.className = 'btn-agregar';
+      nuevo.setAttribute('data-agregar', '');
+      nuevo.setAttribute('data-nombre', boton.getAttribute('data-nombre'));
+      nuevo.setAttribute('data-precio', boton.getAttribute('data-precio'));
+      tarjeta.querySelector('.cuerpo').appendChild(nuevo);
+      boton = nuevo;
+    }
+    // El botón de la tarjeta ahora abre el selector, no agrega directo.
+    if (boton.classList.contains('btn-agregar')) {
+      var tieneEleccion = tarjeta.querySelector('.tamanos, .opciones, .extras');
+      boton.innerHTML = '<span class="signo">+</span> ' + (tieneEleccion ? 'Elegir tamaño y extras' : 'Agregar al pedido');
+    }
+    // Con varios tamaños, el precio de la tarjeta es el "desde"
+    var precioVisible = tarjeta.querySelector('[data-precio-visible]');
+    if (precioVisible && tarjeta.querySelector('.opciones')) {
+      precioVisible.textContent = 'desde ' + precioVisible.textContent;
+    }
+    tarjeta.addEventListener('click', function(e){
+      if (e.target.closest('a, input')) return;
+      abrirSelector(tarjeta);
     });
   });
 
