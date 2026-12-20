@@ -482,7 +482,7 @@
         <a class="cuenta" id="btn-cuenta" href="#" target="_blank" rel="noopener">Pedir la cuenta</a>
         <a class="mesero" id="btn-mesero" href="#" target="_blank" rel="noopener">Llamar al mesero</a>
       </div>
-      <span class="ejemplo">Botones de ejemplo — en el menú real el mensaje llega al WhatsApp del negocio.</span>
+      <span class="ejemplo">Al tocar un botón se abre WhatsApp con el mensaje listo para enviar.</span>
     </div>
 
     <!-- ============ RESEÑAS ============ -->
@@ -541,13 +541,13 @@
 
     <a class="btn-whatsapp deshabilitado" id="btn-whatsapp" href="#" target="_blank" rel="noopener" aria-disabled="true">Pedir por WhatsApp</a>
     <button type="button" class="seguir" id="btn-seguir">Seguir viendo el menú</button>
-    <span class="ejemplo">Número de WhatsApp de demostración — en el menú real el pedido llega directo al negocio.</span>
+    <span class="ejemplo">Al tocar el botón se abre WhatsApp con tu pedido listo para enviar.</span>
   </div>
 </div>
 
 <script>
-  // ====== Configuración de demostración ======
-  var WHATSAPP_EJEMPLO = '5213312345678'; // Número de ejemplo, no es de un negocio real
+  // ====== WhatsApp que recibe los pedidos ======
+  var WHATSAPP_NEGOCIO = '523317545753'; // +52 331 754 5753
 
   // ====== Número de mesa desde la URL (?mesa=3); si no viene, Mesa 1 ======
   var mesa = '1';
@@ -562,7 +562,7 @@
   document.querySelectorAll('[data-mesa]').forEach(function(el){ el.textContent = nombreMesa; });
 
   function enlaceWhatsApp(mensaje){
-    return 'https://wa.me/' + WHATSAPP_EJEMPLO + '?text=' + encodeURIComponent(mensaje);
+    return 'https://wa.me/' + WHATSAPP_NEGOCIO + '?text=' + encodeURIComponent(mensaje);
   }
   function dinero(n){ return '$' + n.toLocaleString('es-MX'); }
 
